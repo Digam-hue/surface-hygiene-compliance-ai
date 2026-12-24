@@ -10,7 +10,7 @@ Built as an end-to-end deployable platform with **FastAPI**, **OpenCV (Dense Opt
 
 | Live Surface Tracking | Top-Down Compliance Heatmap |
 | :---: | :---: |
-| ![Live Surface Tracking](image.png) | ![Top-Down Compliance Heatmap](outputs/session_7.png) |
+| ![Live Surface Tracking](outputs/Live_Surface_Tracking.png) | ![Top-Down Compliance Heatmap](outputs/session_7.png) |
 
 ---
 
