@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanTrack AI — Surface Hygiene & Compliance Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>CleanTrack AI</h1>
+        <span class="subtitle">Surface Hygiene &amp; Compliance Platform</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="inline-label">
+        Zone
+        <select id="zoneSelect"></select>
+      </label>
+      <button id="btnNewZone" class="btn btn-secondary">+ New Zone</button>
+      <label class="btn btn-secondary upload-label">
+        Upload Video
+        <input id="videoUploadInput" type="file" accept="video/*" hidden />
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Surface Coverage</span>
+        <div class="kpi-value-row">
+          <span id="kpiCoverage" class="kpi-value">0.0%</span>
+          <span id="kpiTarget" class="kpi-sub">Target: 75%</span>
+        </div>
+        <div class="progress-track">
+          <div id="coverageBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Compliance Status</span>
+        <div class="kpi-value-row">
+          <span id="kpiStatusBadge" class="badge badge-idle">IDLE</span>
+        </div>
+        <span id="kpiExpired" class="kpi-sub">Expired cells: 0</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Wipe Events</span>
+        <div class="kpi-value-row">
+          <span id="kpiWipes" class="kpi-value">0</span>
+          <span id="kpiReversals" class="kpi-sub">Reversals: 0</span>
+        </div>
+        <span id="kpiFlow" class="kpi-sub">Avg Flow: 0.00 px/f</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Engine Performance</span>
+        <div class="kpi-value-row">
+          <span id="kpiFps" class="kpi-value">0.0</span>
+          <span class="kpi-sub">FPS</span>
+        </div>
+        <span id="kpiPeak" class="kpi-sub">Peak Coverage: 0.0%</span>
+      </div>
+    </section>
+
+    <!-- Action Bar -->
+    <section class="action-bar">
+      <div class="action-group">
+        <button id="btnStart" class="btn btn-primary">▶ Start Monitoring</button>
+        <button id="btnStop" class="btn btn-danger" disabled>■ Stop &amp; Save Report</button>
+        <button id="btnReset" class="btn btn-secondary">↺ Reset Grid</button>
+      </div>
+      <div class="action-group">
+        <button id="btnCalibrate" class="btn btn-accent">⌖ Calibrate 4-Point ROI</button>
+        <button id="btnSaveRoi" class="btn btn-primary hidden">✓ Save ROI</button>
+        <button id="btnCancelRoi" class="btn btn-secondary hidden">✕ Cancel</button>
+      </div>
+    </section>
+
+    <!-- Dual Viewport -->
+    <section class="viewport-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Live Camera &amp; Homography Overlay</h2>
+          <span id="roiHint" class="hint-text">Click "Calibrate 4-Point ROI" to set surface corners</span>
+        </div>
+        <div class="media-box" id="cameraBox">
+          <img id="liveStreamImg" alt="Live camera feed" />
+          <canvas id="roiCanvas" width="640" height="480" class="hidden"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Top-Down Surface Heatmap</h2>
+          <span class="hint-text">Perspective-corrected compliance grid</span>
+        </div>
+        <div class="media-box">
+          <img id="heatmapImg" alt="Top-down surface heatmap" />
+          <div id="heatmapPlaceholder" class="placeholder">Start monitoring to view live top-down heatmap</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings + History -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Zone Calibration &amp; Thresholds</h2>
+        </div>
+        <form id="zoneConfigForm" class="config-form">
+          <label>
+            Zone Name
+            <input type="text" id="cfgName" required />
+          </label>
+          <label>
+            Video Source
+            <select id="cfgSource"></select>
+          </label>
+          <label>
+            Flow Threshold (px/frame)
+            <input type="number" step="0.1" min="0.2" max="10" id="cfgFlowThresh" />
+          </label>
+          <label>
+            Min Reversals (per window)
+            <input type="number" step="1" min="1" max="10" id="cfgReversals" />
+          </label>
+          <label>
+            Min Stroke Length (px)
+            <input type="number" step="5" min="5" max="200" id="cfgStrokeLen" />
+          </label>
+          <label>
+            Dirty Timeout (sec, 0 = off)
+            <input type="number" step="5" min="0" max="3600" id="cfgDirtyTimeout" />
+          </label>
+          <label>
+            Target Coverage (%)
+            <input type="number" step="1" min="10" max="100" id="cfgTargetCov" />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Compliance Audit History</h2>
+          <button id="btnRefreshSessions" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Zone</th>
+                <th>Duration</th>
+                <th>Peak</th>
+                <th>Target</th>
+                <th>Wipes</th>
+                <th>Status</th>
+                <th>Exports</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
